@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GP Paddock Manager 2D — Gamer ID 62</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: geometricPrecision;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #070a0f;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: #f1f5f9;
+      display: flex;
+      justify-content: center;
+    }
+    #app {
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      height: 100dvh;
+      background: #101520;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid #1e293b;
+      border-right: 1px solid #1e293b;
+      position: relative;
+      overflow: hidden;
+    }
+    /* Top Header */
+    .topbar {
+      background: #0b101b;
+      padding: 10px 12px;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .team-badge {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .team-color-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: #ef4444;
+      border: 1.5px solid #fff;
+    }
+    .team-name {
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.3px;
+    }
+    .sub-info {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .cash-pill {
+      background: #151e2e;
+      border: 1px solid #2b3a52;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 12px;
+      color: #4ade80;
+    }
+
+    /* Screens */
+    .screen {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px 12px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      scrollbar-width: none;
+    }
+    .screen::-webkit-scrollbar { display: none; }
+    .screen.active { display: flex; }
+
+    .card {
+      background: #171f2e;
+      border: 1px solid #263347;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .card-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #94a3b8;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      color: #fff;
+      background: #2563eb;
+      transition: transform 0.08s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); opacity: 0.85; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-red { background: #dc2626; }
+    .btn-green { background: #16a34a; }
+    .btn-amber { background: #d97706; }
+    .btn-dark { background: #334155; }
+    .btn-sm { padding: 5px 8px; font-size: 11px; }
+
+    /* Stat Bars */
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 7px;
+    }
+    .bar-bg {
+      width: 130px;
+      height: 7px;
+      background: #0b101b;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: #38bdf8;
+    }
+
+    /* Rider & Staff Rows */
+    .person-box {
+      background: #101520;
+      border: 1px solid #243042;
+      border-radius: 6px;
+      padding: 8px;
+      margin-bottom: 6px;
+    }
+    .person-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .person-name { font-weight: 700; font-size: 13px; }
+    .badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      background: #334155;
+      color: #e2e8f0;
+    }
+    .badge-red { background: #991b1b; color: #fecaca; }
+    .badge-blue { background: #1e40af; color: #bfdbfe; }
+    .badge-green { background: #166534; color: #bbf7d0; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .navbar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 480px;
+      height: 52px;
+      width: 100%;
+      background: #0b101b;
+      border-top: 1px solid #263347;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 120;
+      pointer-events: auto;
+    }
+    #app {
+      padding-bottom: 52px;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 2px;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #64748b;
+      background: none;
+      border: none;
+      border-top: 2px solid transparent;
+      cursor: pointer;
+    }
+    .nav-item .nav-ico {
+      font-size: 13px;
+      line-height: 1;
+    }
+    .nav-item.active {
+      color: #ef4444;
+      border-top: 2px solid #ef4444;
+      background: #131b2b;
+    }
+    .trophy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .trophy-item {
+      background: #101520;
+      border: 1px solid #243042;
+      border-radius: 6px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .trophy-item.earned {
+      border-color: rgba(250, 204, 21, 0.45);
+      background: linear-gradient(135deg, #171f2e 0%, #231f15 100%);
+    }
+
+    .race-menu-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.72);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .race-menu-backdrop.active { display: flex; }
+    .race-menu-card {
+      width: 100%;
+      max-width: 320px;
+      background: #111827;
+      border: 1px solid #2b3a52;
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .season-podium-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #283241 0%, #1d2531 55%, #161c26 100%);
+      z-index: 135;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+      overflow-y: auto;
+    }
+    .season-podium-overlay.active { display: flex; }
+    .podium-overlay {
+      position: fixed;
+      top: 0;
+      bottom: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: linear-gradient(180deg, #0b1120 0%, #111827 55%, #090d16 100%);
+      z-index: 95;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 14px 12px;
+      overflow-y: auto;
+    }
+    .podium-overlay.active { display: flex; }
+    .podium-stage {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr 1fr;
+      align-items: end;
+      gap: 7px;
+      margin: 10px 0;
+      min-height: 156px;
+    }
+    .podium-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .podium-rider-tag {
+      font-size: 10px;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+    .podium-step {
+      width: 100%;
+      border-radius: 7px 7px 0 0;
+      border: 1px solid rgba(255,255,255,0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #090d16;
+      padding: 6px 4px;
+    }
+    .race-style-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .race-style-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+    }
+    .race-style-card {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #0b111e;
+      border: 1.5px solid #263347;
+      border-radius: 6px;
+      padding: 5px 7px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .race-style-card.active {
+      background: #162238;
+      border-color: #38bdf8;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+    .race-style-icon {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .race-style-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #e2e8f0;
+      line-height: 1.15;
+      letter-spacing: 0.1px;
+    }
+    .race-style-card.active .race-style-label {
+      color: #facc15;
+    }
+    .setup-box {
+      background: #0d1320;
+      border: 1px solid #243247;
+      border-radius: 7px;
+      padding: 8px 9px;
+      margin-bottom: 8px;
+    }
+    .setup-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    }
+    .setup-row:last-child { border-bottom: none; }
+    .setup-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      min-width: 82px;
+    }
+    .setup-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .setup-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      border: 1px solid #334155;
+      background: #162033;
+      color: #f8fafc;
+      font-weight: 900;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .setup-val {
+      min-width: 58px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #facc15;
+    }
+    .quali-banner {
+      background: #0b1220;
+      border: 1px solid #26354d;
+      border-radius: 6px;
+      padding: 7px 9px;
+      margin-bottom: 8px;
+      font-size: 10.5px;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    /* Fullscreen Overlays */
+    .overlay {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #070a0f;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .overlay.active { display: flex; }
+    #titleOverlay.active { bottom: 0; z-index: 140; }
+    #raceOverlay.active { bottom: 52px; z-index: 40; }
+
+    /* Title Screen */
+    .title-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      padding: 18px 16px 28px;
+      text-align: center;
+      background: #0c121d;
+      overflow-y: auto;
+    }
+    .game-logo {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #fff;
+      line-height: 1.05;
+      margin-bottom: 6px;
+    }
+    .game-logo span { color: #ef4444; }
+    .studio-tag {
+      font-size: 11px;
+      color: #94a3b8;
+      letter-spacing: 1.5px;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+    .input-box {
+      width: 100%;
+      background: #101520;
+      border: 1px solid #334155;
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    /* Live Race Screen */
+    .race-header {
+      background: #0b101b;
+      padding: 6px 8px;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      flex-shrink: 0;
+      width: 100%;
+    }
+    .race-header-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+    #raceTrackTitle {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 11px;
+    }
+    #raceWeatherBadge {
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-size: 9px;
+      padding: 2px 5px;
+    }
+    .race-header-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    #raceLapText {
+      min-width: 58px;
+      text-align: right;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-size: 10px;
+    }
+    #raceMenuBtn, #camBtn, #speedBtn {
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 4px 6px;
+      font-size: 10px;
+      line-height: 1.1;
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      flex-shrink: 0;
+      overflow: hidden;
+      border-bottom: 2px solid #1e293b;
+      background: #3d8254;
+    }
+    #raceCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+    .zoom-controls {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      z-index: 10;
+    }
+    .zoom-controls.visible { display: flex; }
+    .zoom-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: rgba(11, 16, 27, 0.88);
+      color: #f8fafc;
+      font-weight: 900;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .zoom-btn:active { background: #1e293b; transform: scale(0.95); }
+    .race-panel {
+      flex: 1;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .race-panel::-webkit-scrollbar { display: none; }
+    .rider-controls-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .rider-control-card {
+      background: #171f2e;
+      border: 1px solid #2b384e;
+      border-radius: 7px;
+      padding: 6px 8px;
+    }
+    .mode-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .mode-btn {
+      padding: 6px 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      border-radius: 5px;
+      border: 1px solid #334155;
+      background: #0b101b;
+      color: #94a3b8;
+      cursor: pointer;
+    }
+    .mode-btn.active-push { background: #dc2626; color: #fff; border-color: #ef4444; }
+    .mode-btn.active-bal { background: #2563eb; color: #fff; border-color: #3b82f6; }
+    .mode-btn.active-save { background: #16a34a; color: #fff; border-color: #22c55e; }
+
+    .feed-box {
+      background: #0b101b;
+      border: 1px solid #263347;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #cbd5e1;
+      flex: 1;
+      min-height: 112px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .feed-box::-webkit-scrollbar { display: none; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    th, td {
+      padding: 6px 4px;
+      text-align: left;
+      border-bottom: 1px solid #243042;
+    }
+    th { color: #94a3b8; font-weight: 700; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="titleOverlay" class="overlay active">
+    <div class="title-wrap" style="padding:18px 16px 24px; justify-content:center;">
+      <div class="game-logo" style="font-size:26px; line-height:1.05; margin-bottom:2px;">MOTOGP<br><span>CAREER 2D</span></div>
+      <div class="studio-tag" style="margin-bottom:14px;">By Gamer ID 62</div>
+
+      <div id="mainMenuBox" style="width:100%; max-width:320px; display:flex; flex-direction:column; gap:10px;">
+        <button class="btn btn-red" style="width:100%; padding:13px 14px; font-size:14px; font-weight:900; letter-spacing:0.6px;" onclick="openCreationScreen()">PLAY</button>
+        <button id="loadBtn" class="btn btn-dark" style="width:100%; padding:12px 14px; font-size:13px; font-weight:800; letter-spacing:0.5px; border:1px solid #334155;" onclick="loadCareer()">LOAD</button>
+        <button class="btn btn-dark" style="width:100%; padding:12px 14px; font-size:13px; font-weight:800; letter-spacing:0.5px; border:1px solid #334155;" onclick="openSettingScreen()">SETTING</button>
+      </div>
+
+      <div id="settingBox" style="display:none; width:100%; max-width:340px; flex-direction:column; gap:8px; text-align:left;">
+        <div style="background:#111827; border:1px solid #263347; border-radius:8px; padding:10px 12px;">
+          <div style="font-size:11px; font-weight:800; color:#38bdf8; letter-spacing:0.6px; margin-bottom:8px; text-transform:uppercase;">Pengaturan Game</div>
+
+          <div style="margin-bottom:8px;">
+            <div style="font-size:11px; color:#cbd5e1; font-weight:700; margin-bottom:4px;">Kecepatan Balapan Default</div>
+            <select id="settingSpeedSelect" class="input-box" style="margin-bottom:0; padding:7px 9px; font-size:12px; text-align:left; background:#0f172a; color:#f8fafc;" onchange="saveSettingsFromUI()">
+              <option value="1">1x (Normal)</option>
+              <option value="2">2x (Cepat)</option>
+              <option value="3">3x (Super Cepat)</option>
+            </select>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-top:1px solid #1e293b;">
+            <span style="font-size:11.5px; color:#cbd5e1; font-weight:700;">Auto-Ban Wet saat Hujan</span>
+            <input id="settingAutoWetCheck" type="checkbox" checked onchange="saveSettingsFromUI()" style="width:18px; height:18px; accent-color:#ef4444; cursor:pointer;" />
+          </div>
+
+          <div style="margin-top:8px; padding-top:8px; border-top:1px solid #1e293b;">
+            <button class="btn btn-dark btn-sm" style="width:100%; padding:8px; color:#f87171; border:1px solid rgba(248,113,113,0.35);" onclick="clearSavedCareer()">Hapus Data Save Tersimpan</button>
+            <div id="settingStatusMsg" style="font-size:10.5px; color:#4ade80; margin-top:5px; min-height:14px;"></div>
+          </div>
+        </div>
+        <button class="btn btn-dark" style="width:100%; padding:10px; font-size:12.5px;" onclick="backToMainMenu()">KEMBALI KE MENU</button>
+      </div>
+
+      <div id="creationBox" style="display:none; width:100%; max-width:350px; flex-direction:column; gap:8px;">
+        <canvas id="liveryPreviewCanvas" style="width:100%; height:104px; background:#0f172a; border:1px solid #263347; border-radius:8px;"></canvas>
+
+        <div style="background:#111827; border:1px solid #263347; border-radius:8px; padding:8px 10px; text-align:left;">
+          <div style="font-size:10px; font-weight:800; color:#facc15; letter-spacing:0.6px; margin-bottom:5px; text-transform:uppercase;">Profil Player</div>
+          <div style="display:flex; gap:6px; margin-bottom:7px;">
+            <input id="riderNameInput" class="input-box" style="margin-bottom:0; flex:1; padding:7px 10px; font-size:12px; text-align:left;" type="text" maxlength="18" value="Krisnafa" placeholder="Nama Player" oninput="updateTitlePreviewLabel()" />
+            <input id="riderNumInput" class="input-box" style="margin-bottom:0; width:56px; padding:7px 6px; font-size:12px; text-align:center; font-weight:800;" type="number" min="1" max="99" value="25" placeholder="#" oninput="updateTitlePreviewLabel()" />
+          </div>
+          <div class="race-style-header">
+            <span style="font-size:9px; font-weight:800; color:#94a3b8; letter-spacing:0.5px; text-transform:uppercase;">Race Style</span>
+          </div>
+          <input type="hidden" id="riderStyleSelect" value="ALL" />
+          <div class="race-style-grid" id="raceStyleGrid">
+            <button type="button" class="race-style-card active" data-style="ALL" onclick="selectRaceStyle('ALL')">
+              <span class="race-style-icon" style="background:#1e293b;">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                  <circle cx="8" cy="8" r="6" stroke="#38bdf8" stroke-width="2"/>
+                  <circle cx="8" cy="8" r="2.2" fill="#facc15"/>
+                </svg>
+              </span>
+              <span class="race-style-label">All-Rounder</span>
+            </button>
+            <button type="button" class="race-style-card" data-style="PACE" onclick="selectRaceStyle('PACE')">
+              <span class="race-style-icon" style="background:#2a1519;">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                  <polygon points="3,4 9,8 3,12" fill="#ef4444"/>
+                  <polygon points="8,4 14,8 8,12" fill="#facc15"/>
+                </svg>
+              </span>
+              <span class="race-style-label">Top Speed Demon</span>
+            </button>
+            <button type="button" class="race-style-card" data-style="CORNER" onclick="selectRaceStyle('CORNER')">
+              <span class="race-style-icon" style="background:#132a20;">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 13V8C3 5.2 5.2 3 8 3H13" stroke="#4ade80" stroke-width="2.2" stroke-linecap="square"/>
+                  <polygon points="11,1 15,3 11,5" fill="#f8fafc"/>
+                </svg>
+              </span>
+              <span class="race-style-label">Late Braker</span>
+            </button>
+            <button type="button" class="race-style-card" data-style="WET" onclick="selectRaceStyle('WET')">
+              <span class="race-style-icon" style="background:#12263a;">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                  <path d="M8 2.5C8 2.5 4 7.2 4 10C4 12.2 5.8 14 8 14C10.2 14 12 12.2 12 10C12 7.2 8 2.5 8 2.5Z" fill="#38bdf8"/>
+                </svg>
+              </span>
+              <span class="race-style-label">Rain Master</span>
+            </button>
+          </div>
+        </div>
+
+        <div style="background:#111827; border:1px solid #263347; border-radius:8px; padding:8px 10px; text-align:left;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+            <span style="font-size:10px; font-weight:800; color:#38bdf8; letter-spacing:0.6px; text-transform:uppercase;">Tim Aktif &amp; Warna Livery</span>
+            <span id="selectedColorName" style="font-size:10px; font-weight:700; color:#f8fafc;">Merah Balap</span>
+          </div>
+          <input id="teamNameInput" class="input-box" style="margin-bottom:7px; padding:8px 10px; font-size:12.5px; text-align:left;" type="text" maxlength="20" value="Nusantara GP Racing" placeholder="Nama Tim Aktif" oninput="updateTitlePreviewLabel()" />
+          <div style="display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; justify-items:center;" id="colorPicker"></div>
+        </div>
+
+        <button class="btn btn-red" style="width:100%; padding:11px; font-size:13px; font-weight:900; letter-spacing:0.4px;" onclick="startNewGame()">MULAI BALAP</button>
+        <button class="btn btn-dark" style="width:100%; padding:9px; font-size:12px;" onclick="backToMainMenu()">KEMBALI</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="seasonPodiumOverlay" class="season-podium-overlay">
+    <div>
+      <div style="text-align:center; margin-bottom:8px;">
+        <div id="seasonPodiumSeasonTag" style="font-size:10.5px; font-weight:800; color:#38bdf8; letter-spacing:0.6px; text-transform:uppercase;">SEASON FINALE • SERI 8/8</div>
+        <div id="seasonPodiumMainTitle" style="font-size:16px; font-weight:900; color:#facc15; letter-spacing:0.4px; margin-top:2px;">UPACARA PODIUM AKHIR MUSIM</div>
+        <div id="seasonPodiumSubTitle" style="font-size:11px; color:#cbd5e1; margin-top:2px;">Klasemen Akhir Kejuaraan Dunia MotoGP</div>
+      </div>
+
+      <div style="background:#232c3a; border:1px solid #3c4a5e; border-radius:8px; overflow:hidden; margin-bottom:8px;">
+        <canvas id="seasonPodiumCanvas" style="width:100%; height:226px; display:block;"></canvas>
+      </div>
+
+      <div id="seasonPodiumStandingsBox" class="card" style="margin-bottom:8px; padding:9px 11px;"></div>
+    </div>
+
+    <button type="button" class="btn btn-green" style="width:100%; padding:11px; font-size:12.5px; font-weight:900;" onclick="confirmSeasonFinalePodium()">LANJUT KE MUSIM BERIKUTNYA</button>
+  </div>
+
+  <div id="podiumOverlay" class="podium-overlay">
+    <div>
+      <div style="text-align:center;">
+        <div id="podiumCircuitTitle" style="font-size:15px; font-weight:900; color:#facc15; letter-spacing:0.4px;">SERI PODIUM</div>
+        <div id="podiumSubTitle" style="font-size:11px; color:#94a3b8; margin-top:2px;">Upacara Podium &amp; Rekap Posisi Akhir</div>
+      </div>
+
+      <div class="podium-stage" id="podiumStage"></div>
+
+      <div id="podiumPlayerBox" class="card" style="margin-bottom:8px; padding:9px 11px;"></div>
+    </div>
+
+    <button class="btn btn-green" style="width:100%; padding:11px; font-size:12.5px; font-weight:900;" onclick="confirmFinishFromPodium()">SIMPAN &amp; LANJUTKAN</button>
+  </div>
+
+  <div id="raceOverlay" class="overlay">
+    <div class="race-header">
+      <div class="race-header-left">
+        <strong id="raceTrackTitle">Mandalika GP</strong>
+        <span id="raceWeatherBadge" class="badge badge-blue">CERAH</span>
+      </div>
+      <div class="race-header-right">
+        <span id="raceLapText" style="font-weight:800; color:#facc15; margin-right:2px;">LAP 1/12</span>
+        <button id="raceMenuBtn" class="btn btn-dark btn-sm" onclick="openRaceMenuPopup()">MENU</button>
+        <button id="camBtn" class="btn btn-dark btn-sm" onclick="cycleCameraMode()">CAM: R1</button>
+        <button id="speedBtn" class="btn btn-dark btn-sm" onclick="cycleRaceSpeed()">1x</button>
+      </div>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="raceCanvas"></canvas>
+      <div id="zoomControls" class="zoom-controls visible">
+        <button class="zoom-btn" onclick="adjustRiderZoom(0.24)" aria-label="Zoom In">+</button>
+        <button class="zoom-btn" onclick="adjustRiderZoom(-0.24)" aria-label="Zoom Out">−</button>
+      </div>
+    </div>
+    <div class="race-panel">
+      <div id="raceRiderControls" class="rider-controls-grid"></div>
+      <div class="feed-box" id="raceCommentary"></div>
+      <div style="display:flex; gap:6px;">
+        <button id="finishRaceBtn" class="btn btn-green" style="flex:1; padding:10px 12px; font-size:12.5px; font-weight:800; letter-spacing:0.3px; display:none;" onclick="closeRaceSummary()">SELESAI & KLAIM HASIL</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="topbar">
+    <div class="team-badge">
+      <div id="headerColorDot" class="team-color-dot"></div>
+      <div>
+        <div id="headerTeamName" class="team-name">Nusantara GP</div>
+        <div id="headerRoundText" class="sub-info">Seri 1/8 • Mandalika</div>
+      </div>
+    </div>
+    <button type="button" id="lobbyMenuBtn" class="btn btn-dark btn-sm" style="padding:5px 10px; font-size:11px; font-weight:900; border:1px solid #334155;" onclick="openLobbyMenuPopup()">MENU</button>
+  </div>
+  <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 10px; background:#0d1320; border-bottom:1px solid #1e293b; font-size:11px;">
+    <span style="color:#94a3b8; font-weight:700;">KAS TIM</span>
+    <span id="headerCash" style="font-weight:900; color:#4ade80;">$1,200K</span>
+  </div>
+
+  <div id="tab-garage" class="screen active">
+    <div class="card">
+      <div class="card-title">
+        <span>Garasi &amp; Livery Motor</span>
+        <span id="bikeRatingBadge" class="badge badge-green">OVR 72</span>
+      </div>
+      <div style="display:flex; justify-content:center; margin-bottom:8px;">
+        <canvas id="garageBikeCanvas" style="width:100%; height:96px; background:#121722; border:1px solid #263347; border-radius:6px;"></canvas>
+      </div>
+      <div style="font-size:11px; color:#94a3b8; margin-bottom:6px; font-weight:700;">Upgrade Komponen Prototipe</div>
+      <div id="bikePartsList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Lemari Trofi</span>
+        <span id="trophyCountBadge" class="badge badge-blue">0 Trofi</span>
+      </div>
+      <div id="trophyCabinetList" class="trophy-grid"></div>
+      <div id="trophyHistoryList" style="margin-top:8px; display:flex; flex-direction:column; gap:5px; font-size:11px;"></div>
+    </div>
+  </div>
+
+  <div id="tab-team" class="screen">
+    <div class="card">
+      <div class="card-title">
+        <span>Pembalap Utama</span>
+        <span style="font-size:10px; color:#94a3b8;">Solo Career</span>
+      </div>
+      <div id="activeRidersList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Tim Sukses</span>
+        <span id="successTeamBadge" class="badge badge-blue">Sponsor &amp; Strategi</span>
+      </div>
+      <div id="successTeamList"></div>
+      <div id="financeSummary" style="margin-top:8px; padding-top:6px; border-top:1px solid #243042;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Mekanik &amp; Pit Crew</span>
+        <span id="staffBonusText" class="badge">Pit: 3.40s</span>
+      </div>
+      <div id="mechanicList"></div>
+    </div>
+  </div>
+
+  <div id="tab-standings" class="screen">
+    <div class="card">
+      <div class="card-title">
+        <span id="standingsSeasonTitle">Klasemen Seri 2026</span>
+        <select id="seasonSelect" class="input-box" style="width:auto; margin:0; padding:4px 8px; font-size:11px; font-weight:800;" onchange="onSeasonSelectChange()">
+          <option value="2026">Musim 2026</option>
+        </select>
+      </div>
+      <div id="seasonActionBanner" style="margin-bottom:8px;"></div>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Rider</th><th>Tim</th><th>Pts</th></tr>
+        </thead>
+        <tbody id="riderStandingsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-race" class="screen">
+    <div class="card">
+      <div class="card-title">
+        <span id="raceTabSeasonLabel">Seri MotoGP 2026</span>
+        <span id="nextForecastBadge" class="badge badge-blue">Forecast: Cerah</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div>
+          <div id="nextCircuitName" style="font-weight:800; font-size:15px;">Pertamina Mandalika</div>
+          <div id="nextCircuitMeta" style="font-size:11px; color:#94a3b8;">12 Laps • Teknis &amp; Tikungan Cepat</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:10px; color:#94a3b8;">Target Sponsor</div>
+          <div id="sponsorTargetText" style="font-size:12px; font-weight:700; color:#facc15;">Finis Top 6 (+$180K)</div>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:center; margin-bottom:8px;">
+        <canvas id="trackPreviewCanvas" style="width:100%; height:145px; background:#121722; border:1px solid #263347; border-radius:6px;"></canvas>
+      </div>
+      <div style="margin-bottom:8px;">
+        <div style="font-size:10px; color:#94a3b8; margin-bottom:3px;">Kompon Ban (<span id="r1ShortName">RIDER</span>)</div>
+        <select id="r1TireSelect" class="input-box" style="margin:0; padding:6px; font-size:11px;">
+          <option value="SOFT">Soft (Cepat, Cepat Aus)</option>
+          <option value="MEDIUM" selected>Medium (Seimbang)</option>
+          <option value="HARD">Hard (Awet, Pace Sedang)</option>
+          <option value="WET">Wet (Hujan Deras)</option>
+        </select>
+      </div>
+
+      <div class="setup-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="font-size:10px; font-weight:800; color:#38bdf8; letter-spacing:0.4px; text-transform:uppercase;">Setup Motor Seri Ini</span>
+          <span id="setupMatchBadge" class="badge badge-blue">Setup Netral</span>
+        </div>
+        <div class="setup-row">
+          <span class="setup-label">Gear Ratio</span>
+          <div class="setup-ctrl">
+            <button type="button" class="setup-btn" onclick="adjustRoundSetup('gear', -1)">−</button>
+            <span id="setupGearVal" class="setup-val">BALANCED</span>
+            <button type="button" class="setup-btn" onclick="adjustRoundSetup('gear', 1)">+</button>
+          </div>
+        </div>
+        <div class="setup-row">
+          <span class="setup-label">Downforce</span>
+          <div class="setup-ctrl">
+            <button type="button" class="setup-btn" onclick="adjustRoundSetup('aero', -1)">−</button>
+            <span id="setupAeroVal" class="setup-val">MID (0)</span>
+            <button type="button" class="setup-btn" onclick="adjustRoundSetup('aero', 1)">+</button>
+          </div>
+        </div>
+        <div class="setup-row">
+          <span class="setup-label">Brake Bias</span>
+          <div class="setup-ctrl">
+            <button type="button" class="setup-btn" onclick="adjustRoundSetup('brake', -1)">−</button>
+            <span id="setupBrakeVal" class="setup-val">50:50</span>
+            <button type="button" class="setup-btn" onclick="adjustRoundSetup('brake', 1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="qualiStatusBanner" class="quali-banner">
+        <div>
+          <div style="font-weight:800; color:#f8fafc;">Quick Qualifying</div>
+          <div id="qualiResultDetail" style="font-size:10px; color:#94a3b8;">Belum dijalankan • Grid otomatis jika langsung mulai</div>
+        </div>
+        <button id="quickQualiBtn" type="button" class="btn btn-blue btn-sm" style="padding:6px 9px; font-size:10px; font-weight:800; white-space:nowrap;" onclick="runQuickQualifying()">QUICK QUALI</button>
+      </div>
+
+      <button id="startRaceBtn" class="btn btn-red" style="width:100%; font-size:13px;" onclick="startRaceWeekend()">MULAI RACE WEEKEND (LIVE 2D)</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Kalender Seri MotoGP Sirkuit</span>
+        <span id="circuitProgressBadge" class="badge">0/8 Seri</span>
+      </div>
+      <div id="calendarList"></div>
+    </div>
+  </div>
+
+  <nav class="navbar" aria-label="Navigasi Utama">
+    <button class="nav-item active" onclick="switchTab('garage', this)">
+      <span class="nav-ico">🏍️</span>
+      <span>GARASI</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('team', this)">
+      <span class="nav-ico">🛠️</span>
+      <span>TIM</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('standings', this)">
+      <span class="nav-ico">🏆</span>
+      <span>KLASEMEN</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('race', this)">
+      <span class="nav-ico">🏁</span>
+      <span>RACE</span>
+    </button>
+  </nav>
+</div>
+  <!-- LIVE RACE MENU POPUP -->
+  <div id="raceMenuPopup" class="race-menu-backdrop" onclick="if(event.target===this)closeRaceMenuPopup()">
+    <div class="race-menu-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:6px;">
+        <span style="font-size:12px; font-weight:900; color:#facc15; letter-spacing:0.4px;">MENU BALAPAN</span>
+        <span id="raceMenuSoundBadge" class="badge badge-green">SFX ON</span>
+      </div>
+
+      <button type="button" class="btn btn-dark" style="width:100%; padding:9px 10px; font-size:11.5px; font-weight:800; border:1px solid #334155; display:flex; justify-content:space-between; align-items:center;" onclick="toggleAudioFromRaceMenu()">
+        <span>Pengaturan Suara</span>
+        <span id="raceMenuSoundLabel" style="color:#4ade80;">AKTIF</span>
+      </button>
+
+      <button type="button" class="btn btn-blue" style="width:100%; padding:9px 10px; font-size:11.5px; font-weight:800; display:flex; justify-content:space-between; align-items:center;" onclick="saveGameFromRaceMenu()">
+        <span>Save Game</span>
+        <span id="raceMenuSaveStatus" style="font-size:10px; color:#e2e8f0;">SIMPAN</span>
+      </button>
+
+      <button type="button" class="btn btn-red" style="width:100%; padding:9px 10px; font-size:11.5px; font-weight:800;" onclick="returnToMainMenuFromRace()">Main Menu</button>
+
+      <button type="button" class="btn btn-dark btn-sm" style="width:100%; padding:7px; font-size:11px; color:#94a3b8;" onclick="closeRaceMenuPopup()">Tutup</button>
+    </div>
+  </div>
+<script src="game.js"></script>
+</body>
+</html>
